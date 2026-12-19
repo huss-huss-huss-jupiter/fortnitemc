@@ -18,7 +18,7 @@ import java.util.UUID;
 
 /** Burza oparta na WorldBorder: fazy (oczekiwanie -> zwezanie) z konfigurowalnymi obrazeniami. */
 final class StormController {
-    private record Phase(int wait, int shrink, double radius, double damage) {
+    private record Phase(int waitSec, int shrink, double radius, double damage) {
     }
 
     private enum Stage { WAIT, SHRINK, DONE }
@@ -74,7 +74,7 @@ final class StormController {
     private void enterWait() {
         Phase ph = phases.get(index);
         stage = Stage.WAIT;
-        remaining = ph.wait();
+        remaining = ph.waitSec();
         world.getWorldBorder().setDamageAmount(ph.damage());
     }
 
@@ -109,7 +109,7 @@ final class StormController {
         if (stage == Stage.WAIT) {
             Phase ph = phases.get(index);
             bar.name(plugin.messages().bare("storm-wait-bar", "phase", String.valueOf(index + 1), "time", time));
-            bar.progress(clamp(remaining / (float) ph.wait()));
+            bar.progress(clamp(remaining / (float) ph.waitSec()));
         } else if (stage == Stage.SHRINK) {
             Phase ph = phases.get(index);
             bar.name(plugin.messages().bare("storm-shrink-bar", "phase", String.valueOf(index + 1), "time", time));
